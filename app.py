@@ -276,7 +276,6 @@ if st.sidebar.button("Executar eleição", type="primary"):
             "resultado": resultado_primeiro_turno,
             "segundo_turno": segundo_turno,
             "quantidade": quantidade,
-            "distribuicao": distribuicao.copy(),
             "tempo_geracao": tempo_geracao,
             "tempo_eleicao": tempo_eleicao,
             "tempo_total": tempo_total
@@ -420,7 +419,7 @@ else:
 
         #propostas dos candidados
         with st.expander("Propostas dos candidatos"):
-            tabela_propostas = pd.DataFrame(candidatos).from_dict(candidatos, orient="index")
+            tabela_propostas = pd.DataFrame.from_dict(candidatos, orient="index")
 
             tabela_propostas = tabela_propostas.rename(columns=nomes_propostas)
 
@@ -523,8 +522,6 @@ else:
         #qtde de avaliacoes realizadas
 
         st.subheader("Volume de processamento")
-
-        from modelos import propostas
 
         total_candidatos = len(candidatos)
         total_propostas = len(propostas)
