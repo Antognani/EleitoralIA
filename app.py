@@ -12,7 +12,7 @@ from metricas import (calcular_percentuais, calcular_compatibilidade_media, dist
 #CONFIGURAÇÕES DAS CORES DE CADA UM
 # Cores dos candidatos
 CORES_CANDIDATOS = {
-    "Jair Antonio (Partido Evangelista)": {
+    "Jair Messias Brunno (Partido Evangelista)": {
         "principal": "#16803C",
         "secundaria": "#FFDF00"
     },
@@ -22,7 +22,7 @@ CORES_CANDIDATOS = {
         "secundaria": "#171717"
     },
 
-    "Brunno Inácio da Silva (Partido Trabalhista)": {
+    "Antonio Inácio da Silva (Partido Trabalhista)": {
         "principal": "#D62828",
         "secundaria": "#D62828"
     },
