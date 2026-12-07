@@ -258,6 +258,7 @@ else:
 
         st.divider()
 
+        #VOTAÇÃO POR CANDIDATO
         st.subheader("Votação por candidato")
         dados_resultado = []
 
@@ -276,7 +277,7 @@ else:
 
         st.divider()
 
-        #distribuicao por perfil
+        #DISTIRBUIÇÃO POR PERFIL DE ELEITOR
         st.subheader("Distribuição de votos por perfil de eleitor")
         for perfil, votos_perfil in distribuicao_votos.items():
             st.write(f"**{perfil}**")
@@ -339,40 +340,56 @@ else:
 
         st.divider()
 
-        #tempo de execucao
-        st.subheader("Tempo de execução")
+       # Tempos de execucao
+        st.subheader("Tempo de execução por etapa")
 
-        col1, col2, col3 = st.columns(3)
+        fig_tempo = go.Figure()
 
-        col1.metric(
-            "Geração da população",
-            f"{tempo_geracao:.4f} s")
-
-        col2.metric(
-            "Processamento dos agentes",
-            f"{tempo_eleicao:.4f} s")
-
-        col3.metric(
-            "Tempo total",
-            f"{tempo_total:.4f} s")
-
-        # plot de tempo
-        dados_tempo = pd.DataFrame({
-            "Etapa": [
+        fig_tempo.add_trace(go.Bar(
+            y=[
                 "Geração da população",
-                "Decisão dos agentes"],
-            "Tempo (segundos)": [
-                tempo_geracao,
-                tempo_eleicao]
-        })
+                "Decisão dos agentes",
+                "Tempo total da simulação"
+            ],
 
-        st.bar_chart(
-            dados_tempo,
-            x="Etapa",
-            y="Tempo (segundos)",
-            use_container_width=True
+            x=[
+                tempo_geracao,
+                tempo_eleicao,
+                tempo_total
+            ],
+
+            orientation="h",
+
+            marker_color=[
+                "#3985C9",
+                "#E0A33A",
+                "#269B63"
+            ],
+
+            text=[
+                f"{tempo_geracao:.4f} s",
+                f"{tempo_eleicao:.4f} s",
+                f"{tempo_total:.4f} s"
+            ],
+
+            textposition="outside"
+        ))
+
+        fig_tempo.update_layout(
+            xaxis_title="Tempo (segundos)",
+            yaxis_title="",
+            showlegend=False,
+            height=350,
+            xaxis=dict(rangemode="tozero"),
+            yaxis=dict(autorange="reversed"),
+            margin=dict(l=30, r=100, t=20, b=50)
         )
 
+        st.plotly_chart(
+            fig_tempo,
+            width="stretch"
+        )
+        
         st.divider()
 
         #qtde de avaliacoes realizadas
