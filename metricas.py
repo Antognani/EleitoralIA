@@ -38,9 +38,7 @@ def distribuicao_por_perfil(resultado): #CALCULA A DISTRIBUIÇÃO DE VOTOS POR P
         candidato = eleitor["voto"]
 
         if perfil not in distribuicao:
-            distribuicao[perfil] = {}
-            for candidato in candidatos:
-                distribuicao[perfil][candidato] = 0
+            distribuicao[perfil] = {nome: 0 for nome in candidatos}
 
         distribuicao[perfil][candidato] += 1
     return distribuicao
