@@ -1,0 +1,421 @@
+import streamlit as st
+import pandas as pd
+import plotly.graph_objects as go
+import time
+
+from modelos import candidatos
+from populacao import gerar_populacao, perfis
+from simulacao import executar_eleicao
+
+from metricas import (calcular_percentuais,identificar_vencedor, calcular_compatibilidade_media, distribuicao_por_perfil)
+
+#CONFIGURAÇÕES DAS CORES DE CADA UM
+# Cores dos candidatos
+CORES_CANDIDATOS = {
+    "Jair Brunno (Partido Evangelista)": {
+        "principal": "#16803C",
+        "secundaria": "#FFDF00"
+    },
+
+    "Antonio Santos (Partido Anarcocapitalista)": {
+        "principal": "#F5D000",
+        "secundaria": "#171717"
+    },
+
+    "Guilherme Inácio (Partido Trabalhista)": {
+        "principal": "#D62828",
+        "secundaria": "#D62828"
+    },
+
+    "André Freixo (Partido Socialista)": {
+        "principal": "#171717",
+        "secundaria": "#D71920"
+    },
+
+    "Ismenia Tebet (Partido Centralista)": {
+        "principal": "#2446A8",
+        "secundaria": "#852BBF"
+    }
+}
+
+# grafico de votacao com as cores dos candidatos
+def criar_grafico_votacao(df):
+    nomes = df["Candidato"].tolist()
+    votos = df["Votos"].tolist()
+
+    cores_principais = [
+        CORES_CANDIDATOS[nome]["principal"]
+        for nome in nomes]
+
+    cores_secundarias = [
+        CORES_CANDIDATOS[nome]["secundaria"]
+        for nome in nomes]
+
+    fig = go.Figure()
+
+    fig.add_trace(go.Bar(
+        x=votos,
+        y=nomes,
+        orientation="h",
+
+        text=votos,
+        textposition="outside",
+
+        marker=dict(
+            color=cores_principais,
+
+            line=dict(
+                color=cores_secundarias,
+                width=2
+            ),
+
+            pattern=dict(
+                shape="/",
+                fgcolor=cores_secundarias,
+                fillmode="overlay",
+                solidity=0.3,
+                size=9
+            )
+        )
+    ))
+
+    fig.update_layout(
+        title="Resultado da votação",
+        xaxis_title="Quantidade de votos",
+        yaxis_title="Candidatos",
+        height=400,
+        showlegend=False,
+        margin=dict(l=280, r=40, t=60, b=40)
+    )
+
+    fig.update_yaxes(autorange="reversed")
+
+    return fig
+
+def sincronizar_campos(origem, destino): #sincronizar os slides (importante)
+    st.session_state[destino] = st.session_state[origem]
+
+st.set_page_config(
+    page_title="Eleitoral.IA",
+    page_icon="🗳️",
+    layout="wide")
+
+st.title("Eleitoral.IA")
+st.write("Simulador de eleições presidenciais com agentes inteligentes.")
+
+st.divider()
+
+# configfuracoes da eleicao
+st.sidebar.header("Configurar eleição")
+
+#inicializa os valores dos eleitores
+
+if "eleitores_slider" not in st.session_state:
+    st.session_state["eleitores_slider"] = 500
+
+if "eleitores_numero" not in st.session_state:
+    st.session_state["eleitores_numero"] = 500
+
+
+#qtde de eleitores
+st.sidebar.subheader("Quantidade de eleitores")
+
+col_slider, col_numero = st.sidebar.columns([4, 1])
+
+col_slider.slider(
+    "Quantidade",
+    min_value=100,
+    max_value=100000,
+    step=100,
+    key="eleitores_slider",
+    on_change=sincronizar_campos,
+    args=("eleitores_slider", "eleitores_numero")
+)
+
+col_numero.number_input(
+    "Quantidade",
+    min_value=100,
+    max_value=100000,
+    step=100,
+    key="eleitores_numero",
+    on_change=sincronizar_campos,
+    args=("eleitores_numero", "eleitores_slider"),
+    label_visibility="collapsed"
+)
+
+#distribuicao dos perfis
+st.sidebar.subheader("Distribuição da população")
+
+distribuicao = {}
+
+for i, perfil in enumerate(perfis):
+
+    chave_slider = f"perfil_slider_{i}"
+    chave_numero = f"perfil_numero_{i}"
+
+    #inicializa os valores
+    if chave_slider not in st.session_state:
+        st.session_state[chave_slider] = 25
+
+    if chave_numero not in st.session_state:
+        st.session_state[chave_numero] = 25
+
+    col_slider, col_numero = st.sidebar.columns([4, 1])
+
+    col_slider.slider(
+        perfil,
+        min_value=0,
+        max_value=100,
+        step=1,
+        key=chave_slider,
+        on_change=sincronizar_campos,
+        args=(chave_slider, chave_numero)
+    )
+
+    col_numero.number_input(
+        perfil,
+        min_value=0,
+        max_value=100,
+        step=1,
+        key=chave_numero,
+        on_change=sincronizar_campos,
+        args=(chave_numero, chave_slider),
+        label_visibility="collapsed"
+    )
+
+    distribuicao[perfil] = st.session_state[chave_slider]
+
+st.sidebar.caption(
+    "Os valores representam pesos relativos, então não precisam somar 100 necessariamente."
+)
+
+#execucao da eleicao
+
+if st.sidebar.button("Executar eleição", type="primary"):
+    if sum(distribuicao.values()) == 0:
+        st.sidebar.error(
+            "Pelo menos um perfil precisa ter valor maior que zero.")
+    else:
+        quantidade = st.session_state["eleitores_slider"]
+
+        #contagem de tempo inicial
+        inicio_total = time.perf_counter()
+        inicio_geracao = time.perf_counter()
+
+        populacao = gerar_populacao(
+            quantidade,
+            distribuicao)
+        
+        tempo_geracao = time.perf_counter() - inicio_geracao
+
+        #inicio
+        inicio_eleicao = time.perf_counter()
+
+        resultado = executar_eleicao(populacao)
+        tempo_eleicao = time.perf_counter() - inicio_eleicao
+
+        #tempo total
+        tempo_total = time.perf_counter() - inicio_total
+
+        st.session_state["ultima_eleicao"] = {
+            "resultado": resultado,
+            "quantidade": quantidade,
+            "distribuicao": distribuicao.copy(),
+            "tempo_geracao": tempo_geracao,
+            "tempo_eleicao": tempo_eleicao,
+            "tempo_total": tempo_total
+        }
+
+#exibicao
+if "ultima_eleicao" not in st.session_state:
+
+    st.info("Configure a população e execute uma eleição para visualizar os resultados.")
+
+else:
+    eleicao = st.session_state["ultima_eleicao"]
+    resultado = eleicao["resultado"]
+
+    aba_eleicao, aba_desempenho = st.tabs([
+    "Resultado da eleição",
+    "Desempenho"
+    ])
+
+    with aba_eleicao:
+        #METRICAS ABAIXO
+
+        percentuais = calcular_percentuais(resultado)
+        vencedor = identificar_vencedor(resultado)
+        compatibilidade_media = calcular_compatibilidade_media(resultado)
+        distribuicao_votos = distribuicao_por_perfil(resultado)
+
+        #INSIGHTS
+        st.header("Resultados da eleição")
+        col1, col2, col3 = st.columns(3)
+
+        col1.metric("Total de eleitores", eleicao["quantidade"])
+        col2.metric(vencedor, f"{percentuais[vencedor]:.2f}% dos votos")
+        col3.metric("Compatibilidade média", f"{compatibilidade_media:.2f}")
+
+        st.divider()
+
+        st.subheader("Votação por candidato")
+        dados_resultado = []
+
+        for candidato, votos in resultado["votos"].items():
+            dados_resultado.append({
+                "Candidato": candidato,
+                "Votos": votos,
+                "Percentual": f"{percentuais[candidato]:.2f}%"
+            })
+
+        df_resultado = pd.DataFrame(dados_resultado)
+
+        st.dataframe(df_resultado, hide_index=True, width="stretch")
+
+        st.plotly_chart(criar_grafico_votacao(df_resultado), width="stretch")
+
+        st.divider()
+
+        #distribuicao por perfil
+        st.subheader("Distribuição de votos por perfil de eleitor")
+        for perfil, votos_perfil in distribuicao_votos.items():
+            st.write(f"**{perfil}**")
+            dados_perfil = []
+
+            for candidato, votos in votos_perfil.items():
+                dados_perfil.append({
+                    "Candidato": candidato,
+                    "Votos": votos
+                })
+            tabela_perfil = pd.DataFrame(dados_perfil)
+
+            st.plotly_chart(criar_grafico_votacao(tabela_perfil), width="stretch")
+
+        st.divider()
+
+        #propostas dos candidados
+        with st.expander("Propostas dos candidatos"):
+            tabela_propostas = pd.DataFrame(candidatos).from_dict(candidatos, orient="index")
+
+            tabela_propostas.index.name = "Candidato"
+            st.dataframe(tabela_propostas, width="stretch", use_container_width=True, hide_index=False)
+        
+    with aba_desempenho:
+
+        st.header("Desempenho dos agentes inteligentes")
+
+        #tempos registrados
+        tempo_geracao = eleicao["tempo_geracao"]
+        tempo_eleicao = eleicao["tempo_eleicao"]
+        tempo_total = eleicao["tempo_total"]
+
+        quantidade = eleicao["quantidade"]
+
+        #indicadores de desempenho
+        if tempo_eleicao > 0:
+            agentes_por_segundo = quantidade / tempo_eleicao
+            tempo_medio = (tempo_eleicao / quantidade) * 1000
+        else:
+            agentes_por_segundo = 0
+            tempo_medio = 0
+
+        # indicadores principais
+        col1, col2, col3 = st.columns(3)
+
+        col1.metric(
+            "Agentes processados",
+            f"{quantidade:,}".replace(",", ".")
+        )
+
+        col2.metric(
+            "Agentes por segundo",
+            f"{agentes_por_segundo:,.0f}".replace(",", ".")
+        )
+
+        col3.metric(
+            "Tempo médio por agente",
+            f"{tempo_medio:.4f} ms"
+        )
+
+        st.divider()
+
+        #tempo de execucao
+        st.subheader("Tempo de execução")
+
+        col1, col2, col3 = st.columns(3)
+
+        col1.metric(
+            "Geração da população",
+            f"{tempo_geracao:.4f} s")
+
+        col2.metric(
+            "Processamento dos agentes",
+            f"{tempo_eleicao:.4f} s")
+
+        col3.metric(
+            "Tempo total",
+            f"{tempo_total:.4f} s")
+
+        # plot de tempo
+        dados_tempo = pd.DataFrame({
+            "Etapa": [
+                "Geração da população",
+                "Decisão dos agentes"],
+            "Tempo (segundos)": [
+                tempo_geracao,
+                tempo_eleicao]
+        })
+
+        st.bar_chart(
+            dados_tempo,
+            x="Etapa",
+            y="Tempo (segundos)",
+            use_container_width=True
+        )
+
+        st.divider()
+
+        #qtde de avaliacoes realizadas
+
+        st.subheader("Volume de processamento")
+
+        from modelos import propostas
+
+        total_candidatos = len(candidatos)
+        total_propostas = len(propostas)
+
+        comparacoes = quantidade * total_candidatos
+
+        avaliacoes = (
+            quantidade *
+            total_candidatos *
+            total_propostas
+        )
+
+        col1, col2 = st.columns(2)
+
+        col1.metric(
+            "Comparações eleitor-candidato",
+            f"{comparacoes:,}".replace(",", ".")
+        )
+
+        col2.metric(
+            "Avaliações de propostas",
+            f"{avaliacoes:,}".replace(",", ".")
+        )
+
+        st.divider()
+
+        #media da compatibilidade dos votos
+
+        st.subheader("Comportamento dos agentes")
+
+        compatibilidade_media = calcular_compatibilidade_media(resultado)
+
+        st.metric(
+            "Compatibilidade média dos votos",
+            f"{compatibilidade_media:.2%}"
+        )
+
+        st.progress(float(compatibilidade_media))
+
