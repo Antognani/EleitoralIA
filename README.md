@@ -89,4 +89,5 @@ Como próximos passos, podem ser adicionados testes para a função de utilidade
 
 ## Tecnologias
 
-Python, Streamlit, Pandas e Plotly. A biblioteca padrão `random` é usada para a geração estocástica da população e para o desempate.
+Python, Streamlit, Pandas e Plotly. 
+Obs: A biblioteca padrão `random` é usada para a geração estocástica da população e para o desempate, e `time` pra calcular os tempos e medir performance.

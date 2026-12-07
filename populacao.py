@@ -137,12 +137,6 @@ def gerar_populacao(quantidade, distribuicao=None):
 
     pesos_distribuicao = [distribuicao.get(perfil, 0) for perfil in nomes_perfis]
 
-    if any(peso <0 for peso in pesos_distribuicao):
-        raise valueError("A distribuicao precisa ser não negativa.")
-
-    if sum(pesos_distribuicao) == 0:
-        raise ValueError("A distribuicao precisa ter algum peso positivo.")
-
     populacao = []
 
     for i in range(quantidade):

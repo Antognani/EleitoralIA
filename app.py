@@ -99,6 +99,50 @@ def criar_grafico_votacao(df):
 
     return fig
 
+def criar_grafico_variacao_perfil(perfil, votos_primeiro_turno, votos_segundo_turno):
+    nomes_candidatos = list(votos_primeiro_turno)
+    total_primeiro_turno = sum(votos_primeiro_turno.values())
+    total_segundo_turno = sum(votos_segundo_turno.values())
+
+    fig = go.Figure()
+
+    for turno, votos, total, cor in (
+        ("Primeiro turno", votos_primeiro_turno, total_primeiro_turno, "#3985C9"),
+        ("Segundo turno", votos_segundo_turno, total_segundo_turno, "#E0A33A")
+    ):
+        percentuais = [
+            votos.get(candidato, 0) / total * 100 if total else 0
+            for candidato in nomes_candidatos
+        ]
+        rotulos = [
+            f"{percentual:.1f}%" if percentual else ""
+            for percentual in percentuais
+        ]
+
+        fig.add_trace(go.Bar(
+            name=turno,
+            x=percentuais,
+            y=nomes_candidatos,
+            orientation="h",
+            text=rotulos,
+            textposition="outside",
+            marker_color=cor
+        ))
+
+    fig.update_layout(
+        title=f"Variação dos votos: {perfil}",
+        barmode="group",
+        xaxis_title="Percentual dos votos do perfil",
+        yaxis_title="",
+        xaxis=dict(range=[0, 110], dtick=20, ticksuffix="%"),
+        height=380,
+        margin=dict(l=280, r=60, t=60, b=40),
+        legend=dict(orientation="h", y=1.12)
+    )
+    fig.update_yaxes(autorange="reversed")
+
+    return fig
+
 def sincronizar_campos(origem, destino): #sincronizar os slides (importante)
     st.session_state[destino] = st.session_state[origem]
 
@@ -264,6 +308,9 @@ else:
             resultado_segundo_turno
         )
         distribuicao_votos = distribuicao_por_perfil(resultado)
+        distribuicao_votos_segundo_turno = distribuicao_por_perfil(
+            resultado_segundo_turno
+        )
 
         #INSIGHTS
         st.header("Resultados da eleição")
@@ -316,19 +363,40 @@ else:
         st.divider()
 
         #DISTIRBUIÇÃO POR PERFIL DE ELEITOR
-        st.subheader("Distribuição de votos por perfil no primeiro turno")
-        for perfil, votos_perfil in distribuicao_votos.items():
-            st.write(f"**{perfil}**")
-            dados_perfil = []
+        st.subheader("Distribuição de votos por perfil")
+        for perfil in distribuicao_votos:
+            st.markdown(f"**{perfil}**")
+            for turno, distribuicao_turno in (
+                ("Primeiro turno", distribuicao_votos),
+                ("Segundo turno", distribuicao_votos_segundo_turno)
+            ):
+                st.caption(turno)
+                votos_perfil = distribuicao_turno[perfil]
+                dados_perfil = []
 
-            for candidato, votos in votos_perfil.items():
-                dados_perfil.append({
-                    "Candidato": candidato,
-                    "Votos": votos
-                })
-            tabela_perfil = pd.DataFrame(dados_perfil)
+                for candidato, votos in votos_perfil.items():
+                    dados_perfil.append({
+                        "Candidato": candidato,
+                        "Votos": votos
+                    })
+                tabela_perfil = pd.DataFrame(dados_perfil)
 
-            st.plotly_chart(criar_grafico_votacao(tabela_perfil), width="stretch")
+                st.plotly_chart(
+                    criar_grafico_votacao(tabela_perfil),
+                    width="stretch",
+                    key=f"distribuicao_{turno}_{perfil}"
+                )
+
+            st.caption("Variação entre turnos")
+            st.plotly_chart(
+                criar_grafico_variacao_perfil(
+                    perfil,
+                    distribuicao_votos[perfil],
+                    distribuicao_votos_segundo_turno[perfil]
+                ),
+                width="stretch",
+                key=f"variacao_perfil_{perfil}"
+            )
 
         st.divider()
 
