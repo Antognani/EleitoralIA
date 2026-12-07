@@ -422,7 +422,7 @@ else:
             tabela_propostas = tabela_propostas.rename(columns=nomes_propostas)
 
             tabela_propostas.index.name = "Candidato"
-            st.dataframe(tabela_propostas, width="stretch", use_container_width=True, hide_index=False)
+            st.dataframe(tabela_propostas, width="stretch", hide_index=False)
         
     with aba_desempenho:
 
