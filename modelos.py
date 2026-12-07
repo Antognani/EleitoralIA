@@ -7,6 +7,14 @@ propostas = [
     "liberar_maconha"
 ]
 
+nomes_propostas = {
+    "privatizar_estatais": "Privatizar Estatais",
+    "casamento_gay": "Casamento Gay",
+    "proibir_aborto": "Proibir Aborto",
+    "porte_armas": "Porte de Armas",
+    "programas_sociais": "Programas Sociais",
+    "liberar_maconha": "Liberar Maconha"
+}
 
 #dict com pesos dos candidatos
 candidatos = {
