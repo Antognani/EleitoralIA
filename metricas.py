@@ -1,8 +1,8 @@
-def calcular_percentuais(resultado):
+def calcular_percentuais(resultado): #CALCULA O PERCENTUAL DE VOTOS DE CADA CANDIDATO
     votos = resultado["votos"]
     total_eleitores = resultado["total_eleitores"]
 
-    percentuais = {}
+    percentuais = {} 
 
     for candidato, quantidade in votos.items():
         if total_eleitores > 0:
@@ -13,14 +13,14 @@ def calcular_percentuais(resultado):
         percentuais[candidato] = percentual
     return percentuais
 
-def identificar_vencedor(resultado):
+def identificar_vencedor(resultado): #IDENTIFICA O CANDIDATO COM MAIOR QUANTIDADE DE VOTOS
     votos = resultado["votos"]
    
     vencedor = max(votos, key=votos.get)
 
     return vencedor
 
-def calcular_compatibilidade_media(resultado):
+def calcular_compatibilidade_media(resultado): #CALCULA A COMPATIBILIDADE MÉDIA DOS ELEITORES COM OS CANDIDATOS
     eleitores = resultado["resultado_individual"]
 
     if len(eleitores) == 0:
@@ -34,7 +34,7 @@ def calcular_compatibilidade_media(resultado):
     media = soma / len(eleitores)
     return media
 
-def distribuicao_por_perfil(resultado):
+def distribuicao_por_perfil(resultado): #CALCULA A DISTRIBUIÇÃO DE VOTOS POR PERFIL DE ELEITOR
     eleitores = resultado["resultado_individual"]
     candidatos = resultado["votos"]
 

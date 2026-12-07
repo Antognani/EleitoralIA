@@ -1,30 +1,37 @@
-# EleitoralIA
-Projeto de IA de simulação de ambiente eleitoral com sistema de agentes autônomos.
+# Eleitoral.IA
 
-## Sobre
-O EleitoralIA é um simulador de eleições presidenciais com uma população artificial de eleitores. A proposta é representar cada eleitor como um agente que possui opiniões próprias sobre alguns temas políticos e atribui diferentes níveis de importância a cada um deles.
+Simulador de eleições presidenciais com uma população artificial de eleitores-agentes. O projeto demonstra como decisões individuais baseadas em preferências e pesos podem produzir um resultado coletivo. Os candidatos e os dados são fictícios: a simulação não prevê nem representa uma eleição real.
 
-A partir dessas informações, cada eleitor avalia as propostas de quatro candidatos fictícios e escolhe aquele que considera mais compatível com suas preferências. Depois, o sistema reúne os votos individuais e apresenta o resultado da eleição.
+## Objetivo e método de IA
 
-O objetivo do projeto é colocar em prática conceitos de Inteligência Artificial vistos na disciplina, principalmente agentes inteligentes, sistemas multiagente, funções de utilidade e tomada de decisão. O simulador não pretende prever uma eleição real. Ele é um experimento simplificado para observar como decisões individuais podem produzir um resultado coletivo.
+O objetivo é explorar conceitos de agentes inteligentes, sistemas multiagente e tomada de decisão por utilidade. Cada eleitor é representado por um agente que avalia as propostas dos candidatos e vota naquele que apresenta maior compatibilidade com suas preferências.
 
-## Como a simulação representa os eleitores
+O projeto não treina um modelo de aprendizado de máquina. A decisão é baseada em uma função de utilidade ponderada:
 
-Cada eleitor possui:
+\[
+U(e,c) = \sum_i w_i \left(1 - \frac{|x_i-y_i|}{100}\right)
+\]
 
-- um perfil inicial, usado para orientar a geração de suas características;
-- uma preferência para cada proposta, com valores de 0 a 100;
-- um peso para cada proposta, indicando sua importância na decisão de voto.
+Em que `w_i` é a importância que o eleitor atribui ao tema, `x_i` é sua preferência e `y_i` é o valor da proposta do candidato. Preferências e propostas usam a escala de 0 a 100; os pesos de cada eleitor são normalizados para somar 1. Assim, a utilidade fica entre 0 e 1, e o agente escolhe o candidato com a maior utilidade.
 
-Os pesos são normalizados para que sua soma seja igual a 1, logo a decisão não depende apenas de o eleitor concordar ou discordar de uma proposta, também depende da importância que ele atribui àquele assunto.
+## Modelagem PEAS do agente eleitor
 
-Os perfis são apenas pontos de partida para gerar a população. Eleitores do mesmo perfil podem ter pequenas diferenças nas preferências e nos pesos, isso evita que todos os integrantes de um perfil sejam cópias uns dos outros.
+| Elemento | Descrição |
+|---|---|
+| **P — Medida de desempenho** | Utilidade/compatibilidade entre as preferências do eleitor e as propostas do candidato escolhido. No resultado coletivo, a aplicação também apresenta votos, percentuais e compatibilidade média. |
+| **E — Ambiente** | Eleição simulada com eleitores artificiais agrupados em perfis, cinco candidatos fictícios e seis temas. Há primeiro turno e segundo turno entre os dois candidatos mais votados. |
+| **A — Atuadores** | Registrar um voto para um candidato no turno atual. No segundo turno, o agente avalia novamente os dois finalistas e registra outro voto. |
+| **S — Sensores** | Acessar as preferências e os pesos do próprio eleitor, além dos valores das propostas de cada candidato para os seis temas. |
 
-### Propostas consideradas
+Os agentes eleitores tomam decisões individualmente; a soma dos votos forma o resultado coletivo. Os candidatos são dados de entrada e não possuem agentes ou estratégia própria nesta versão.
 
-A versão atual do projeto trabalha com seis propostas:
+## Dados e regras da simulação
 
-| Nome | Tema representado |
+Cada eleitor recebe um perfil inicial, preferências por tema e pesos que indicam a importância relativa de cada tema. Os perfis são pontos de partida: a geração aplica variações aleatórias às preferências e aos pesos. A distribuição configurada na interface funciona como pesos relativos para o sorteio dos perfis, não como cotas exatas.
+
+Os seis temas são:
+
+| Chave | Tema |
 |---|---|
 | `privatizar_estatais` | Privatização de empresas estatais |
 | `casamento_gay` | Casamento entre pessoas do mesmo sexo |
@@ -33,131 +40,53 @@ A versão atual do projeto trabalha com seis propostas:
 | `programas_sociais` | Ampliação de programas sociais |
 | `liberar_maconha` | Legalização da maconha |
 
-Para manter os cálculos coerentes, os valores de 0 a 100 devem seguir a mesma convenção para eleitores e candidatos. A interpretação adotada no simulador é: **0 representa oposição à proposta e 100 representa apoio à proposta**. Por exemplo, em `proibir_aborto`, um valor alto representa maior apoio à proibição; em `liberar_maconha`, um valor alto representa maior apoio à legalização.
+Os valores de eleitores e candidatos seguem a convenção **0 = oposição** e **100 = apoio** à proposta indicada. Por exemplo, em `proibir_aborto`, um valor alto representa maior apoio à proibição.
 
-## Como os candidatos são representados
+No primeiro turno, cada eleitor escolhe entre todos os candidatos. Os dois mais votados avançam; no segundo turno, a população inteira vota novamente entre os finalistas. Em caso de empate no segundo turno, o vencedor é escolhido aleatoriamente.
 
-O sistema utiliza quatro candidatos fictícios, e cada um possui um valor de 0 a 100 para cada uma das seis propostas, seguindo a mesma escala usada para os eleitores.
+## Arquitetura
 
-Os candidatos são armazenados em um dicionário, e o nome identifica o candidato, e dentro dele outro dicionário guarda os valores de suas propostas, assim podemos consultar ou alterar uma proposta sem precisar mudar a lógica de cálculo.
-
-Os candidatos e suas propostas são dados de entrada da simulação, eles não possuem comportamento próprio nesta primeira versão pois quem avalia as propostas e toma a decisão é o agente eleitor.
-
-## Como funciona a decisão de voto
-
-A decisão é feita em duas partes: primeiro o agente calcula a compatibilidade com cada candidato; depois escolhe o candidato com a maior utilidade.
-
-### Função de utilidade
-
-A compatibilidade é calculada pela fórmula:
-
-\[
-U(e,c) = \sum_i w_i \times \left(1 - \frac{|x_i-y_i|}{100}\right)
-\]
-
-Nessa fórmula:
-
-- `U(e,c)` é a utilidade do candidato `c` para o eleitor `e`;
-- `w_i` é o peso que o eleitor atribui à proposta `i`;
-- `x_i` é a preferência do eleitor naquela proposta;
-- `y_i` é o valor da proposta do candidato.
-
-A diferença absoluta entre a preferência e a proposta é convertida em um nível de compatibilidade, e quanto menor a diferença, maior a compatibilidade. Em seguida, esse resultado é multiplicado pelo peso da proposta, e no final, as contribuições das seis propostas são somadas. Como os pesos somam 1 e cada compatibilidade fica entre 0 e 1, a utilidade final também fica entre 0 e 1.
-
-### Estratégia inicial dos agentes
-
-Usaremos a maximização de utilidade: o agente avalia os quatro candidatos e vota naquele que apresentar o maior resultado.
-
-## Arquitetura dos arquivos
-
-O projeto está sendo dividido em módulos para que cada parte tenha uma responsabilidade específica. A ideia é evitar que toda a lógica fique concentrada em um único arquivo.
-
-| Arquivo ou pasta | Responsabilidade |
+| Arquivo | Responsabilidade |
 |---|---|
-| `modelos.py` | Guarda a lista `propostas` e os dados dos quatro candidatos. É a referência comum para os outros módulos. |
-| `populacao.py` | Define os perfis iniciais e cria os eleitores. Também aplica pequenas variações aleatórias e normaliza os pesos. |
-| `utilidade.py` | Calcula a compatibilidade entre um eleitor e um candidato usando a função de utilidade. |
-| `agentes.py` | Reúne a avaliação dos candidatos e a regra usada pelo eleitor para escolher seu voto. |
-| `simulacao.py` | Integra a população e os agentes, executa a votação e reúne os votos da eleição. |
-| `metricas.py` | Organiza os resultados em quantidades, percentuais e indicadores para análise. |
-| `app.py` | Será o ponto de entrada da interface web, permitindo configurar e executar a simulação. |
-| `tests/` | Testes simples para conferir se as funções principais estão retornando resultados válidos. |
-| `requirements.txt` | Lista as bibliotecas externas necessárias para executar a aplicação. |
+| `modelos.py` | Define os seis temas e os dados dos cinco candidatos. |
+| `populacao.py` | Define perfis e gera eleitores artificiais com preferências e pesos variados. |
+| `utilidade.py` | Calcula a compatibilidade ponderada entre eleitor e candidato. |
+| `agentes.py` | Avalia os candidatos e decide o voto de cada eleitor. |
+| `simulacao.py` | Executa os turnos, contabiliza votos e trata o empate no segundo turno. |
+| `metricas.py` | Calcula percentuais, compatibilidade média e distribuição de votos por perfil. |
+| `app.py` | Implementa a interface interativa e apresenta os resultados e indicadores. |
+| `requirements.txt` | Lista as dependências Python da aplicação. |
 
-### Situação do desenvolvimento
+## Como executar
 
-Até este momento, a estrutura de dados dos candidatos, a geração da população e o cálculo de utilidade já foram trabalhados nos arquivos `modelos.py`, `populacao.py` e `utilidade.py`. O próximo passo é finalizar e testar a decisão dos agentes em `agentes.py`. Os módulos de simulação, métricas e interface serão construídos depois que essa parte estiver funcionando.
+Requisitos: Python e `pip` instalados.
 
-## TO DO:
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+streamlit run app.py
+```
 
-### 1. Cadastrar propostas e candidatos — `modelos.py`
+No Windows, ative o ambiente virtual com `.venv\Scripts\activate` em vez de `source .venv/bin/activate`.
 
-Primeiro, são definidas as seis propostas utilizadas pelo sistema e as posições dos quatro candidatos em cada uma delas. É importante que todos os candidatos tenham valores para as mesmas propostas, pois a função de utilidade vai percorrer essa lista para fazer as comparações.
+Na barra lateral da aplicação, configure a quantidade de eleitores e os pesos dos perfis; em seguida, selecione **Executar eleição**. A interface mostra os resultados dos dois turnos, gráficos de votos, distribuição por perfil, propostas cadastradas e uma aba de desempenho. As propostas são exibidas para consulta, mas não são editáveis pela interface.
 
-### 2. Gerar a população — `populacao.py`
+## Métricas exibidas
 
-O módulo começa definindo alguns perfis de referência, e cada perfil contém preferências e pesos para as seis propostas.
+A aplicação apresenta contagens e percentuais de votos, vencedor, compatibilidade média, distribuição de votos por perfil e tempos medidos para geração da população e execução da eleição. Também estima o volume de processamento a partir da quantidade de eleitores, candidatos e temas.
 
-A função de geração recebe a quantidade de eleitores que deve ser criada e, quando informada, uma distribuição de perfis. Essa distribuição funciona como proporção: por exemplo, um peso maior para determinado perfil aumenta a chance de ele ser escolhido durante a geração, mas não garante uma quantidade exata de eleitores daquele grupo.
+Esses indicadores descrevem a execução da simulação; não são, por si só, testes de correção ou uma avaliação de desempenho em eleições reais.
 
-Para cada pessoa gerada, o programa escolhe um perfil, varia um pouco seus valores e ajusta os pesos para que a soma continue igual a 1. O resultado é uma lista de eleitores que compartilham características gerais, mas não são idênticos.
+## Limitações e melhorias possíveis
 
-### 3. Calcular compatibilidade — `utilidade.py`
+- A população e os perfis são artificiais, definidos manualmente, mas com base em pesquisas eleitorais e ideológicas da população brasileira;
+- A aleatoriedade na geração da população e no desempate pode produzir resultados diferentes entre execuções;
+- A decisão considera apenas a distância ponderada entre posições em temas, e não modela, por exemplo, abstenção, voto estratégico, persuasão, interação entre eleitores ou mudança de propostas dos candidatos, o que acontece muito (rs) em eleições reais (vide a ultima);
+- O modelo trata as propostas como dimensões independentes e usa uma regra simplificada de dois turnos, vence no final quem tiver 50%+1;
 
-A função de utilidade recebe um eleitor e um candidato. Para cada proposta, compara a preferência do eleitor com o valor apresentado pelo candidato, calcula a compatibilidade e aplica o peso correspondente. A soma dessas parcelas é a nota final do candidato para aquele eleitor.
-
-Essa função deve ser independente da eleição completa. Assim, pode ser testada com um único eleitor e um único candidato antes de ser usada pelos agentes.
-
-### 4. Implementar os agentes — `agentes.py`
-
-O agente recebe os dados de um eleitor e consulta os candidatos cadastrados em `modelos.py`. Para cada candidato, chama a função de utilidade e guarda o resultado.
-
-Depois, compara as notas e escolhe a maior. O módulo deve devolver tanto as compatibilidades calculadas quanto o candidato escolhido, pois essas informações poderão ser usadas mais tarde para apresentar os resultados e calcular indicadores.
-
-Se dois candidatos tiverem exatamente a mesma utilidade, a primeira versão pode manter a ordem em que eles aparecem no dicionário de candidatos. Essa regra simples deve ser conhecida pela equipe e pode ser revista caso seja necessário.
-
-### 5. Executar a eleição — `simulacao.py`
-
-Com os módulos anteriores funcionando, a simulação poderá percorrer a população. Para cada eleitor, o programa chama a função de decisão, registra o candidato escolhido e passa ao próximo agente.
-
-Ao final, a função de simulação reúne os votos recebidos por cada candidato e devolve os dados necessários para a etapa de métricas. A lógica de geração de eleitores e a lógica de decisão não devem ser reescritas aqui: o módulo apenas coordena as funções já implementadas.
-
-### 6. Calcular e apresentar indicadores — `metricas.py`
-
-A partir dos votos registrados, serão calculados:
-
-- quantidade de votos de cada candidato;
-- percentual de votos de cada candidato;
-- candidato vencedor;
-- compatibilidade média dos eleitores com os candidatos escolhidos;
-- distribuição dos votos por perfil de eleitor.
-
-Os indicadores ajudam a entender não apenas quem venceu, mas também como a composição da população influenciou o resultado.
-
-### 7. Criar a interface — `app.py`
-
-Depois que a simulação funcionar pelo terminal, será criada uma interface simples com Streamlit. A interface deverá permitir configurar a quantidade de eleitores, ajustar a distribuição dos perfis, visualizar ou alterar as propostas dos candidatos e executar a eleição.
-
-Os resultados poderão ser apresentados em tabelas, indicadores e gráficos. A interface não deve conter os cálculos principais: ela chama as funções dos outros módulos e mostra os resultados que eles retornam.
-
-### 8. Testar e comparar cenários
-
-Com a primeira versão funcionando, serão realizados testes para conferir os cálculos e experimentos para observar como mudanças nos dados afetam a eleição. Alguns cenários possíveis são:
-
-1. **Mudar a distribuição dos perfis:** aumentar ou diminuir a participação de um perfil e observar a mudança nos votos.
-2. **Alterar uma proposta de candidato:** modificar o valor de uma das seis propostas e observar quais eleitores passam a considerá-lo mais compatível.
-3. **Alterar a quantidade de eleitores:** executar a simulação com populações de tamanhos diferentes.
-4. **Repetir uma configuração:** executar mais de uma vez com os mesmos parâmetros gerais e observar diferenças causadas pelas variações aleatórias na população.
-
-Os experimentos devem ser registrados com a configuração utilizada e os resultados obtidos. Isso permite explicar o que foi alterado e por que o resultado pode ter mudado.
+Como próximos passos, podem ser adicionados testes para a função de utilidade, a geração da população e a contagem de votos; sementes configuráveis para reproduzir experimentos; e cenários comparativos com diferentes distribuições de perfis e propostas.
 
 ## Tecnologias
 
-Python
-Bibliotecas: random, numpy, streamlit, matplotlib.
-
-## Execução durante o desenvolvimento
-
-Os módulos podem ser testados individualmente pelo terminal do VS Code, com o ambiente virtual do projeto ativado. Por exemplo, depois de implementar a geração da população, é possível importar `gerar_populacao` e conferir a quantidade de eleitores criada e a soma dos pesos de um deles.
-
-A aplicação completa será executada por meio do `app.py` quando a interface estiver pronta, já as instruções de instalação das bibliotecas serão adicionadas ao `requirements.txt` conforme elas forem realmente utilizadas.
+Python, Streamlit, Pandas e Plotly. A biblioteca padrão `random` é usada para a geração estocástica da população e para o desempate.

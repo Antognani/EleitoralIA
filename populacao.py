@@ -3,92 +3,92 @@ from modelos import propostas
 
 perfis = {
     "Progressista": {
-        "preferencias":{
-            "privatizar_estatais": 20,
-            "casamento_gay": 85,
+        "preferencias": {
+            "privatizar_estatais": 45,
+            "casamento_gay": 95,
             "proibir_aborto": 15,
             "porte_armas": 10,
             "programas_sociais": 80,
-            "liberar_maconha": 90
+            "liberar_maconha": 80
         },
         "pesos": {
-            "privatizar_estatais": 0.10,
-            "casamento_gay": 0.20,
-            "proibir_aborto": 0.15,
+            "privatizar_estatais": 0.15,
+            "casamento_gay": 0.25,
+            "proibir_aborto": 0.20,
             "porte_armas": 0.10,
-            "programas_sociais": 0.30,
+            "programas_sociais": 0.15,
             "liberar_maconha": 0.15
         }
     },
     "Liberal": {
-        "preferencias":{
-            "privatizar_estatais": 85,
-            "casamento_gay": 65,
-            "proibir_aborto": 45,
-            "porte_armas": 80,
-            "programas_sociais": 10,
-            "liberar_maconha": 75
+        "preferencias": {
+            "privatizar_estatais": 95,
+            "casamento_gay": 90,
+            "proibir_aborto": 25,
+            "porte_armas": 65,
+            "programas_sociais": 20,
+            "liberar_maconha": 85
         },
         "pesos": {
-            "privatizar_estatais": 0.35,
+            "privatizar_estatais": 0.30,
             "casamento_gay": 0.15,
-            "proibir_aborto": 0.10,
-            "porte_armas": 0.20,
-            "programas_sociais": 0.05 ,
+            "proibir_aborto": 0.15,
+            "porte_armas": 0.10,
+            "programas_sociais": 0.15,
             "liberar_maconha": 0.15
         }
     },
     "Conservador": {
-        "preferencias":{
-            "privatizar_estatais": 75,
-            "casamento_gay": 5,
+        "preferencias": {
+            "privatizar_estatais": 30,
+            "casamento_gay": 10,
             "proibir_aborto": 95,
-            "porte_armas": 90,
-            "programas_sociais": 25,
-            "liberar_maconha": 5
-        },
-        "pesos": {
-            "privatizar_estatais": 0.20,
-            "casamento_gay": 0.5,
-            "proibir_aborto": 0.30,
-            "porte_armas": 0.30,
-            "programas_sociais": 0.10,
-            "liberar_maconha": 0.5
-        }
-    },
-        "Independente": {
-        "preferencias":{
-            "privatizar_estatais": 60,
-            "casamento_gay": 50,
-            "proibir_aborto": 60,
             "porte_armas": 40,
-            "programas_sociais": 45,
-            "liberar_maconha": 30
+            "programas_sociais": 75,
+            "liberar_maconha": 0
+        },
+        "pesos": {
+            "privatizar_estatais": 0.15,
+            "casamento_gay": 0.20,
+            "proibir_aborto": 0.25,
+            "porte_armas": 0.10,
+            "programas_sociais": 0.20,
+            "liberar_maconha": 0.10
+        }
+    },
+    "Independente": {
+        "preferencias": {
+            "privatizar_estatais": 75,
+            "casamento_gay": 65,
+            "proibir_aborto": 55,
+            "porte_armas": 65,
+            "programas_sociais": 85,
+            "liberar_maconha": 35
         },
         "pesos": {
             "privatizar_estatais": 0.20,
-            "casamento_gay": 0.15,
+            "casamento_gay": 0.05,
             "proibir_aborto": 0.15,
-            "porte_armas": 0.15,
-            "programas_sociais": 0.20,
-            "liberar_maconha": 0.15
+            "porte_armas": 0.20,
+            "programas_sociais": 0.30,
+            "liberar_maconha": 0.10
         }
     },
-        "Comunista": {
-        "preferencias":{
-            "privatizar_estatais": 5,
-            "casamento_gay": 50,
-            "proibir_aborto": 10,
-            "porte_armas": 90,
-            "programas_sociais": 90,
-            "liberar_maconha": 100
+    "Comunista": {
+        "preferencias": {
+            "privatizar_estatais": 0,
+            "casamento_gay": 70,
+            "proibir_aborto": 35,
+            "porte_armas": 60,
+            "programas_sociais": 100,
+            "liberar_maconha": 25
         },
         "pesos": {
-            "privatizar_estatais": 0.10,
-            "casamento_gay": 0.20,
-            "proibir_aborto": 0.10,
+            "privatizar_estatais": 0.35,
+            "casamento_gay": 0.05,
+            "proibir_aborto": 0.05,
             "porte_armas": 0.15,
-            "programas_sociais": 0.35,
+            "programas_sociais": 0.30,
             "liberar_maconha": 0.10
         }
     }
@@ -97,7 +97,7 @@ perfis = {
 #vareia rs
 #gera pequenas diferenças nas preferencias de cada eleitor para gerar divergencia mesmo no mesmo perfil
 def variar_valor(valor):
-    variacao = random.randint(-10, 10)
+    variacao = random.randint(-15, 15)
 
     novo_valor = valor + variacao
 

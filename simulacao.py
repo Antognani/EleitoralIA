@@ -1,22 +1,22 @@
+import random
+
 from modelos import candidatos
 from agentes import decidir_voto
 from utilidade import calcular_utilidade
 
-def executar_eleicao(populacao):
-    votos = {}
+def executar_eleicao(populacao, candidatos_disponiveis=None):
+    candidatos_avaliados = (candidatos if candidatos_disponiveis is None else candidatos_disponiveis)
+    votos = {candidato: 0 for candidato in candidatos_avaliados}
 
-    for candidato in candidatos:
-        votos[candidato] = 0
-    
     resultado_individual = []
 
     for eleitor in populacao:
 
-        candidato_escolhido = decidir_voto(eleitor)
+        candidato_escolhido = decidir_voto(eleitor, candidatos_avaliados)
 
         votos[candidato_escolhido] += 1 #contabiliza o voto 
 
-        compatibilidade = calcular_utilidade(eleitor, candidatos[candidato_escolhido])
+        compatibilidade = calcular_utilidade(eleitor, candidatos_avaliados[candidato_escolhido])
 
         registro = {
             "perfil": eleitor["perfil"],
@@ -34,3 +34,31 @@ def executar_eleicao(populacao):
     }
 
     return resultado
+
+def executar_segundo_turno(populacao, resultado_primeiro_turno):
+    votos_primeiro_turno = resultado_primeiro_turno["votos"]
+    candidatos_finalistas = sorted(
+        votos_primeiro_turno,
+        key=votos_primeiro_turno.get,
+        reverse=True
+    )[:2]
+    candidatos_segundo_turno = {
+        nome: candidatos[nome]
+        for nome in candidatos_finalistas
+    }
+
+    resultado = executar_eleicao(populacao, candidatos_segundo_turno)
+    votos = resultado["votos"]
+    empate = votos[candidatos_finalistas[0]] == votos[candidatos_finalistas[1]]
+
+    if empate:
+        vencedor = random.choice(candidatos_finalistas)
+    else:
+        vencedor = max(votos, key=votos.get)
+
+    return {
+        "candidatos": candidatos_finalistas,
+        "resultado": resultado,
+        "vencedor": vencedor,
+        "empate": empate
+    }

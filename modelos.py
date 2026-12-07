@@ -19,43 +19,43 @@ nomes_propostas = {
 #dict com pesos dos candidatos
 candidatos = {
     "Jair Brunno (Partido Evangelista)": {
-        "privatizar_estatais": 80,
-        "casamento_gay": 20,
-        "proibir_aborto": 70,
-        "porte_armas": 90,
-        "programas_sociais": 30,
+        "privatizar_estatais": 75,
+        "casamento_gay": 15,
+        "proibir_aborto": 95,
+        "porte_armas": 95,
+        "programas_sociais": 50,
         "liberar_maconha": 0
     },
-    "Antonio Santos (Partido Anarcocapitalista)": {
-        "privatizar_estatais": 100,
-        "casamento_gay": 80,
-        "proibir_aborto": 10,
-        "porte_armas": 100,
-        "programas_sociais": 5,
-        "liberar_maconha": 100
+    "Guilherme Santos (Partido Anarcocapitalista)": {
+        "privatizar_estatais": 90,
+        "casamento_gay": 55,
+        "proibir_aborto": 70,
+        "porte_armas": 80,
+        "programas_sociais": 15,
+        "liberar_maconha": 30
     },
-    "Guilherme Inácio (Partido Trabalhista)": {
-        "privatizar_estatais": 30,
-        "casamento_gay": 90,
-        "proibir_aborto": 40,
-        "porte_armas": 20,
-        "programas_sociais": 90,
-        "liberar_maconha": 70
+    "Antonio Inácio da Silva (Partido Trabalhista)": {
+        "privatizar_estatais": 15,
+        "casamento_gay": 75,
+        "proibir_aborto": 45,
+        "porte_armas": 10,
+        "programas_sociais": 95,
+        "liberar_maconha": 55
     },
     "André Freixo (Partido Socialista)": {
-        "privatizar_estatais": 0,
-        "casamento_gay": 100,
-        "proibir_aborto": 0,
-        "porte_armas": 0,
-        "programas_sociais": 100,
-        "liberar_maconha": 100
+        "privatizar_estatais": 10,
+        "casamento_gay": 95,
+        "proibir_aborto": 20,
+        "porte_armas": 5,
+        "programas_sociais": 90,
+        "liberar_maconha": 75
     },
         "Ismenia Tebet (Partido Centralista)": {
-        "privatizar_estatais": 75,
-        "casamento_gay": 50,
-        "proibir_aborto": 50,
-        "porte_armas": 50,
-        "programas_sociais": 50,
-        "liberar_maconha": 25
+        "privatizar_estatais": 55,
+        "casamento_gay": 75,
+        "proibir_aborto": 75,
+        "porte_armas": 20,
+        "programas_sociais": 75,
+        "liberar_maconha": 15
     }
 }

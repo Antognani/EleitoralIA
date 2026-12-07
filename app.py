@@ -5,9 +5,9 @@ import time
 
 from modelos import candidatos, propostas, nomes_propostas
 from populacao import gerar_populacao, perfis
-from simulacao import executar_eleicao
+from simulacao import executar_eleicao, executar_segundo_turno
 
-from metricas import (calcular_percentuais,identificar_vencedor, calcular_compatibilidade_media, distribuicao_por_perfil)
+from metricas import (calcular_percentuais, calcular_compatibilidade_media, distribuicao_por_perfil)
 
 #CONFIGURAÇÕES DAS CORES DE CADA UM
 # Cores dos candidatos
@@ -17,12 +17,12 @@ CORES_CANDIDATOS = {
         "secundaria": "#FFDF00"
     },
 
-    "Antonio Santos (Partido Anarcocapitalista)": {
+    "Guilherme Santos (Partido Anarcocapitalista)": {
         "principal": "#F5D000",
         "secundaria": "#171717"
     },
 
-    "Guilherme Inácio (Partido Trabalhista)": {
+    "Antonio Inácio da Silva (Partido Trabalhista)": {
         "principal": "#D62828",
         "secundaria": "#D62828"
     },
@@ -40,8 +40,15 @@ CORES_CANDIDATOS = {
 
 # grafico de votacao com as cores dos candidatos
 def criar_grafico_votacao(df):
+    df = df.sort_values("Votos", ascending=False)
     nomes = df["Candidato"].tolist()
     votos = df["Votos"].tolist()
+    total_votos = sum(votos)
+    rotulos = [
+        f"{quantidade} ({quantidade / total_votos * 100:.2f}%)"
+        if total_votos else f"{quantidade} (0.00%)"
+        for quantidade in votos
+    ]
 
     cores_principais = [
         CORES_CANDIDATOS[nome]["principal"]
@@ -58,7 +65,7 @@ def criar_grafico_votacao(df):
         y=nomes,
         orientation="h",
 
-        text=votos,
+        text=rotulos,
         textposition="outside",
 
         marker=dict(
@@ -111,10 +118,10 @@ st.sidebar.header("Configurar eleição")
 #inicializa os valores dos eleitores
 
 if "eleitores_slider" not in st.session_state:
-    st.session_state["eleitores_slider"] = 500
+    st.session_state["eleitores_slider"] = 1000
 
 if "eleitores_numero" not in st.session_state:
-    st.session_state["eleitores_numero"] = 500
+    st.session_state["eleitores_numero"] = 1000
 
 
 #qtde de eleitores
@@ -125,7 +132,7 @@ col_slider, col_numero = st.sidebar.columns([4, 1])
 col_slider.slider(
     "Quantidade",
     min_value=100,
-    max_value=100000,
+    max_value=800000,
     step=100,
     key="eleitores_slider",
     on_change=sincronizar_campos,
@@ -135,7 +142,7 @@ col_slider.slider(
 col_numero.number_input(
     "Quantidade",
     min_value=100,
-    max_value=100000,
+    max_value=800000,
     step=100,
     key="eleitores_numero",
     on_change=sincronizar_campos,
@@ -211,14 +218,19 @@ if st.sidebar.button("Executar eleição", type="primary"):
         #inicio
         inicio_eleicao = time.perf_counter()
 
-        resultado = executar_eleicao(populacao)
+        resultado_primeiro_turno = executar_eleicao(populacao)
+        segundo_turno = executar_segundo_turno(
+            populacao,
+            resultado_primeiro_turno
+        )
         tempo_eleicao = time.perf_counter() - inicio_eleicao
 
         #tempo total
         tempo_total = time.perf_counter() - inicio_total
 
         st.session_state["ultima_eleicao"] = {
-            "resultado": resultado,
+            "resultado": resultado_primeiro_turno,
+            "segundo_turno": segundo_turno,
             "quantidade": quantidade,
             "distribuicao": distribuicao.copy(),
             "tempo_geracao": tempo_geracao,
@@ -234,6 +246,8 @@ if "ultima_eleicao" not in st.session_state:
 else:
     eleicao = st.session_state["ultima_eleicao"]
     resultado = eleicao["resultado"]
+    segundo_turno = eleicao["segundo_turno"]
+    resultado_segundo_turno = segundo_turno["resultado"]
 
     aba_eleicao, aba_desempenho = st.tabs([
     "Resultado da eleição",
@@ -244,8 +258,11 @@ else:
         #METRICAS ABAIXO
 
         percentuais = calcular_percentuais(resultado)
-        vencedor = identificar_vencedor(resultado)
-        compatibilidade_media = calcular_compatibilidade_media(resultado)
+        percentuais_segundo_turno = calcular_percentuais(resultado_segundo_turno)
+        vencedor = segundo_turno["vencedor"]
+        compatibilidade_media = calcular_compatibilidade_media(
+            resultado_segundo_turno
+        )
         distribuicao_votos = distribuicao_por_perfil(resultado)
 
         #INSIGHTS
@@ -253,13 +270,18 @@ else:
         col1, col2, col3 = st.columns(3)
 
         col1.metric("Total de eleitores", eleicao["quantidade"])
-        col2.metric(vencedor, f"{percentuais[vencedor]:.2f}% dos votos")
+        col2.metric(
+            f"Eleito: {vencedor}",
+            f"{percentuais_segundo_turno[vencedor]:.2f}% no segundo turno"
+        )
         col3.metric("Compatibilidade média", f"{compatibilidade_media:.2f}")
+
+        if segundo_turno["empate"]:
+            st.warning(f"Empate no segundo turno; sorteio elegeu {vencedor}.")
 
         st.divider()
 
-        #VOTAÇÃO POR CANDIDATO
-        st.subheader("Votação por candidato")
+        st.subheader("Primeiro turno")
         dados_resultado = []
 
         for candidato, votos in resultado["votos"].items():
@@ -277,8 +299,24 @@ else:
 
         st.divider()
 
+        st.subheader("Segundo turno")
+        st.caption(
+            "Finalistas: " + " e ".join(segundo_turno["candidatos"])
+        )
+        dados_segundo_turno = [
+            {"Candidato": candidato, "Votos": votos}
+            for candidato, votos in resultado_segundo_turno["votos"].items()
+        ]
+        tabela_segundo_turno = pd.DataFrame(dados_segundo_turno)
+        st.plotly_chart(
+            criar_grafico_votacao(tabela_segundo_turno),
+            width="stretch"
+        )
+
+        st.divider()
+
         #DISTIRBUIÇÃO POR PERFIL DE ELEITOR
-        st.subheader("Distribuição de votos por perfil de eleitor")
+        st.subheader("Distribuição de votos por perfil no primeiro turno")
         for perfil, votos_perfil in distribuicao_votos.items():
             st.write(f"**{perfil}**")
             dados_perfil = []
@@ -298,6 +336,8 @@ else:
         with st.expander("Propostas dos candidatos"):
             tabela_propostas = pd.DataFrame(candidatos).from_dict(candidatos, orient="index")
 
+            tabela_propostas = tabela_propostas.rename(columns=nomes_propostas)
+
             tabela_propostas.index.name = "Candidato"
             st.dataframe(tabela_propostas, width="stretch", use_container_width=True, hide_index=False)
         
@@ -310,7 +350,7 @@ else:
         tempo_eleicao = eleicao["tempo_eleicao"]
         tempo_total = eleicao["tempo_total"]
 
-        quantidade = eleicao["quantidade"]
+        quantidade = eleicao["quantidade"] * 2
 
         #indicadores de desempenho
         if tempo_eleicao > 0:
@@ -401,11 +441,11 @@ else:
         total_candidatos = len(candidatos)
         total_propostas = len(propostas)
 
-        comparacoes = quantidade * total_candidatos
+        comparacoes = eleicao["quantidade"] * (total_candidatos + 2)
 
         avaliacoes = (
-            quantidade *
-            total_candidatos *
+            eleicao["quantidade"] *
+            (total_candidatos + 2) *
             total_propostas
         )
 
