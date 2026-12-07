@@ -42,7 +42,7 @@ Os seis temas são:
 
 Os valores de eleitores e candidatos seguem a convenção **0 = oposição** e **100 = apoio** à proposta indicada. Por exemplo, em `proibir_aborto`, um valor alto representa maior apoio à proibição.
 
-No primeiro turno, cada eleitor escolhe entre todos os candidatos. Os dois mais votados avançam; no segundo turno, a população inteira vota novamente entre os finalistas. Em caso de empate no segundo turno, o vencedor é escolhido aleatoriamente.
+No primeiro turno, cada eleitor escolhe entre todos os candidatos. Se um candidato obtiver maioria absoluta (mais da metade dos votos), ele é eleito sem segundo turno. Caso contrário, os dois mais votados avançam e a população inteira vota novamente entre os finalistas. Em caso de empate no segundo turno, o vencedor é escolhido aleatoriamente.
 
 ## Arquitetura
 
@@ -70,7 +70,7 @@ streamlit run app.py
 
 No Windows, ative o ambiente virtual com `.venv\Scripts\activate` em vez de `source .venv/bin/activate`.
 
-Na barra lateral da aplicação, configure a quantidade de eleitores e os pesos dos perfis; em seguida, selecione **Executar eleição**. A interface mostra os resultados dos dois turnos, gráficos de votos, distribuição por perfil, propostas cadastradas e uma aba de desempenho. As propostas são exibidas para consulta, mas não são editáveis pela interface.
+Na barra lateral da aplicação, configure a quantidade de eleitores e os pesos dos perfis; em seguida, selecione **Executar eleição**. A interface mostra os resultados do primeiro turno e, se necessário, do segundo turno, além de gráficos de votos, distribuição por perfil, propostas cadastradas e uma aba de desempenho. As propostas são exibidas para consulta, mas não são editáveis pela interface.
 
 ## Métricas exibidas
 
@@ -83,7 +83,7 @@ Esses indicadores descrevem a execução da simulação; não são, por si só, 
 - A população e os perfis são artificiais, definidos manualmente, mas com base em pesquisas eleitorais e ideológicas da população brasileira;
 - A aleatoriedade na geração da população e no desempate pode produzir resultados diferentes entre execuções;
 - A decisão considera apenas a distância ponderada entre posições em temas, e não modela, por exemplo, abstenção, voto estratégico, persuasão, interação entre eleitores ou mudança de propostas dos candidatos, o que acontece muito (rs) em eleições reais (vide a ultima);
-- O modelo trata as propostas como dimensões independentes e usa uma regra simplificada de dois turnos, vence no final quem tiver 50%+1;
+- O modelo trata as propostas como dimensões independentes e usa uma regra simplificada de dois turnos: vence no primeiro turno quem obtiver maioria absoluta; caso contrário, vence no segundo quem tiver mais votos;
 
 Como próximos passos, podem ser adicionados testes para a função de utilidade, a geração da população e a contagem de votos; sementes configuráveis para reproduzir experimentos; e cenários comparativos com diferentes distribuições de perfis e propostas.
 

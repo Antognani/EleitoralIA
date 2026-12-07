@@ -291,7 +291,10 @@ else:
     eleicao = st.session_state["ultima_eleicao"]
     resultado = eleicao["resultado"]
     segundo_turno = eleicao["segundo_turno"]
-    resultado_segundo_turno = segundo_turno["resultado"]
+    houve_segundo_turno = segundo_turno is not None
+    resultado_final = (
+        segundo_turno["resultado"] if houve_segundo_turno else resultado
+    )
 
     aba_eleicao, aba_desempenho = st.tabs([
     "Resultado da eleição",
@@ -302,15 +305,17 @@ else:
         #METRICAS ABAIXO
 
         percentuais = calcular_percentuais(resultado)
-        percentuais_segundo_turno = calcular_percentuais(resultado_segundo_turno)
-        vencedor = segundo_turno["vencedor"]
+        percentuais_final = calcular_percentuais(resultado_final)
+        vencedor = (
+            segundo_turno["vencedor"]
+            if houve_segundo_turno
+            else max(resultado["votos"], key=resultado["votos"].get)
+        )
         compatibilidade_media = calcular_compatibilidade_media(
-            resultado_segundo_turno
+            resultado_final
         )
         distribuicao_votos = distribuicao_por_perfil(resultado)
-        distribuicao_votos_segundo_turno = distribuicao_por_perfil(
-            resultado_segundo_turno
-        )
+        distribuicao_votos_final = distribuicao_por_perfil(resultado_final)
 
         #INSIGHTS
         st.header("Resultados da eleição")
@@ -319,11 +324,12 @@ else:
         col1.metric("Total de eleitores", eleicao["quantidade"])
         col2.metric(
             f"Eleito: {vencedor}",
-            f"{percentuais_segundo_turno[vencedor]:.2f}% no segundo turno"
+            f"{percentuais_final[vencedor]:.2f}% no "
+            f"{'segundo' if houve_segundo_turno else 'primeiro'} turno"
         )
         col3.metric("Compatibilidade média", f"{compatibilidade_media:.2f}")
 
-        if segundo_turno["empate"]:
+        if houve_segundo_turno and segundo_turno["empate"]:
             st.warning(f"Empate no segundo turno; sorteio elegeu {vencedor}.")
 
         st.divider()
@@ -346,19 +352,25 @@ else:
 
         st.divider()
 
-        st.subheader("Segundo turno")
-        st.caption(
-            "Finalistas: " + " e ".join(segundo_turno["candidatos"])
-        )
-        dados_segundo_turno = [
-            {"Candidato": candidato, "Votos": votos}
-            for candidato, votos in resultado_segundo_turno["votos"].items()
-        ]
-        tabela_segundo_turno = pd.DataFrame(dados_segundo_turno)
-        st.plotly_chart(
-            criar_grafico_votacao(tabela_segundo_turno),
-            width="stretch"
-        )
+        if houve_segundo_turno:
+            st.subheader("Segundo turno")
+            st.caption(
+                "Finalistas: " + " e ".join(segundo_turno["candidatos"])
+            )
+            dados_segundo_turno = [
+                {"Candidato": candidato, "Votos": votos}
+                for candidato, votos in resultado_final["votos"].items()
+            ]
+            tabela_segundo_turno = pd.DataFrame(dados_segundo_turno)
+            st.plotly_chart(
+                criar_grafico_votacao(tabela_segundo_turno),
+                width="stretch"
+            )
+        else:
+            st.info(
+                f"{vencedor} foi eleito no primeiro turno com "
+                f"{percentuais_final[vencedor]:.2f}% dos votos."
+            )
 
         st.divider()
 
@@ -366,10 +378,12 @@ else:
         st.subheader("Distribuição de votos por perfil")
         for perfil in distribuicao_votos:
             st.markdown(f"**{perfil}**")
-            for turno, distribuicao_turno in (
-                ("Primeiro turno", distribuicao_votos),
-                ("Segundo turno", distribuicao_votos_segundo_turno)
-            ):
+            distribuicoes_turnos = [("Primeiro turno", distribuicao_votos)]
+            if houve_segundo_turno:
+                distribuicoes_turnos.append(
+                    ("Segundo turno", distribuicao_votos_final)
+                )
+            for turno, distribuicao_turno in distribuicoes_turnos:
                 st.caption(turno)
                 votos_perfil = distribuicao_turno[perfil]
                 dados_perfil = []
@@ -387,16 +401,17 @@ else:
                     key=f"distribuicao_{turno}_{perfil}"
                 )
 
-            st.caption("Variação entre turnos")
-            st.plotly_chart(
-                criar_grafico_variacao_perfil(
-                    perfil,
-                    distribuicao_votos[perfil],
-                    distribuicao_votos_segundo_turno[perfil]
-                ),
-                width="stretch",
-                key=f"variacao_perfil_{perfil}"
-            )
+            if houve_segundo_turno:
+                st.caption("Variação entre turnos")
+                st.plotly_chart(
+                    criar_grafico_variacao_perfil(
+                        perfil,
+                        distribuicao_votos[perfil],
+                        distribuicao_votos_final[perfil]
+                    ),
+                    width="stretch",
+                    key=f"variacao_perfil_{perfil}"
+                )
 
         st.divider()
 
@@ -418,7 +433,9 @@ else:
         tempo_eleicao = eleicao["tempo_eleicao"]
         tempo_total = eleicao["tempo_total"]
 
-        quantidade = eleicao["quantidade"] * 2
+        quantidade = eleicao["quantidade"] * (
+            2 if houve_segundo_turno else 1
+        )
 
         #indicadores de desempenho
         if tempo_eleicao > 0:
@@ -509,11 +526,13 @@ else:
         total_candidatos = len(candidatos)
         total_propostas = len(propostas)
 
-        comparacoes = eleicao["quantidade"] * (total_candidatos + 2)
+        comparacoes = eleicao["quantidade"] * (
+            total_candidatos + (2 if houve_segundo_turno else 0)
+        )
 
         avaliacoes = (
             eleicao["quantidade"] *
-            (total_candidatos + 2) *
+            (total_candidatos + (2 if houve_segundo_turno else 0)) *
             total_propostas
         )
 

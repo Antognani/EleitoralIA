@@ -37,6 +37,14 @@ def executar_eleicao(populacao, candidatos_disponiveis=None):
 
 def executar_segundo_turno(populacao, resultado_primeiro_turno):
     votos_primeiro_turno = resultado_primeiro_turno["votos"]
+    total_eleitores = resultado_primeiro_turno["total_eleitores"]
+    vencedor_primeiro_turno = max(
+        votos_primeiro_turno,
+        key=votos_primeiro_turno.get
+    )
+    if votos_primeiro_turno[vencedor_primeiro_turno] > total_eleitores / 2:
+        return None
+
     candidatos_finalistas = sorted(
         votos_primeiro_turno,
         key=votos_primeiro_turno.get,
