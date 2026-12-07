@@ -327,7 +327,10 @@ else:
             f"{percentuais_final[vencedor]:.2f}% no "
             f"{'segundo' if houve_segundo_turno else 'primeiro'} turno"
         )
-        col3.metric("Compatibilidade média", f"{compatibilidade_media:.2f}")
+        col3.metric(
+            f"Compatibilidade média no {'segundo' if houve_segundo_turno else 'primeiro'} turno",
+            f"{compatibilidade_media:.2%}"
+        )
 
         if houve_segundo_turno and segundo_turno["empate"]:
             st.warning(f"Empate no segundo turno; sorteio elegeu {vencedor}.")
@@ -557,7 +560,7 @@ else:
         compatibilidade_media = calcular_compatibilidade_media(resultado)
 
         st.metric(
-            "Compatibilidade média dos votos",
+            "Compatibilidade média dos votos no primeiro turno",
             f"{compatibilidade_media:.2%}"
         )
 
