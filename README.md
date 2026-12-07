@@ -19,8 +19,8 @@ Em que `w_i` é a importância que o eleitor atribui ao tema, `x_i` é sua prefe
 | Elemento | Descrição |
 |---|---|
 | **P — Medida de desempenho** | Utilidade/compatibilidade entre as preferências do eleitor e as propostas do candidato escolhido. No resultado coletivo, a aplicação também apresenta votos, percentuais e compatibilidade média. |
-| **E — Ambiente** | Eleição simulada com eleitores artificiais agrupados em perfis, cinco candidatos fictícios e seis temas. Há primeiro turno e segundo turno entre os dois candidatos mais votados. |
-| **A — Atuadores** | Registrar um voto para um candidato no turno atual. No segundo turno, o agente avalia novamente os dois finalistas e registra outro voto. |
+| **E — Ambiente** | Eleição simulada com eleitores artificiais agrupados em perfis, cinco candidatos fictícios e seis temas. Há primeiro turno e, se nenhum candidato obtiver maioria absoluta, segundo turno entre os dois mais votados. |
+| **A — Atuadores** | Registrar um voto para um candidato no turno atual. Quando há segundo turno, o agente avalia novamente os dois finalistas e registra outro voto. |
 | **S — Sensores** | Acessar as preferências e os pesos do próprio eleitor, além dos valores das propostas de cada candidato para os seis temas. |
 
 Os agentes eleitores tomam decisões individualmente; a soma dos votos forma o resultado coletivo. Os candidatos são dados de entrada e não possuem agentes ou estratégia própria nesta versão.
@@ -52,14 +52,15 @@ No primeiro turno, cada eleitor escolhe entre todos os candidatos. Se um candida
 | `populacao.py` | Define perfis e gera eleitores artificiais com preferências e pesos variados. |
 | `utilidade.py` | Calcula a compatibilidade ponderada entre eleitor e candidato. |
 | `agentes.py` | Avalia os candidatos e decide o voto de cada eleitor. |
-| `simulacao.py` | Executa os turnos, contabiliza votos e trata o empate no segundo turno. |
+| `simulacao.py` | Executa os turnos, contabiliza votos, verifica a maioria absoluta e sorteia os empates. |
 | `metricas.py` | Calcula percentuais, compatibilidade média e distribuição de votos por perfil. |
 | `app.py` | Implementa a interface interativa e apresenta os resultados e indicadores. |
 | `requirements.txt` | Lista as dependências Python da aplicação. |
+| `tests/` | Testes automatizados (pytest), um arquivo por módulo. |
 
 ## Como executar
 
-Requisitos: Python e `pip` instalados.
+Requisitos: Python 3.11 ou superior e `pip` instalados.
 
 ```bash
 python -m venv .venv
@@ -87,9 +88,9 @@ Esses indicadores descrevem a execução da simulação; não são, por si só, 
 - A decisão considera apenas a distância ponderada entre posições em temas, e não modela, por exemplo, abstenção, voto estratégico, persuasão, interação entre eleitores ou mudança de propostas dos candidatos, o que acontece muito (rs) em eleições reais (vide a ultima);
 - O modelo trata as propostas como dimensões independentes e usa uma regra simplificada de dois turnos: vence no primeiro turno quem obtiver maioria absoluta; caso contrário, vence no segundo quem tiver mais votos;
 
-Como próximos passos, podem ser adicionados testes para a função de utilidade, a geração da população e a contagem de votos; sementes configuráveis para reproduzir experimentos; e cenários comparativos com diferentes distribuições de perfis e propostas.
+Como próximos passos, podem ser adicionadas sementes configuráveis para reproduzir experimentos e cenários comparativos com diferentes distribuições de perfis e propostas.
 
 ## Tecnologias
 
-Python, Streamlit, Pandas e Plotly. 
+Python, Streamlit, Pandas, Plotly e Pytest (testes). 
 Obs: A biblioteca padrão `random` é usada para a geração estocástica da população e para o desempate, e `time` pra calcular os tempos e medir performance.
