@@ -70,6 +70,8 @@ streamlit run app.py
 
 No Windows, ative o ambiente virtual com `.venv\Scripts\activate` em vez de `source .venv/bin/activate`.
 
+Para rodar os testes automatizados, execute `pytest` na raiz do projeto.
+
 Na barra lateral da aplicação, configure a quantidade de eleitores e os pesos dos perfis; em seguida, selecione **Executar eleição**. A interface mostra os resultados do primeiro turno e, se necessário, do segundo turno, além de gráficos de votos, distribuição por perfil, propostas cadastradas e uma aba de desempenho. As propostas são exibidas para consulta, mas não são editáveis pela interface.
 
 ## Métricas exibidas
