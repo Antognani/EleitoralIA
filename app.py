@@ -3,7 +3,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import time
 
-from modelos import candidatos
+from modelos import candidatos, propostas, nomes_propostas
 from populacao import gerar_populacao, perfis
 from simulacao import executar_eleicao
 
