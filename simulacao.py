@@ -45,8 +45,10 @@ def executar_segundo_turno(populacao, resultado_primeiro_turno):
     if votos_primeiro_turno[vencedor_primeiro_turno] > total_eleitores / 2:
         return None
 
+    #embaralha antes de ordenar para que empate na vaga do segundo turno seja decidido por sorteio
+    candidatos_embaralhados = random.sample(list(votos_primeiro_turno), len(votos_primeiro_turno))
     candidatos_finalistas = sorted(
-        votos_primeiro_turno,
+        candidatos_embaralhados,
         key=votos_primeiro_turno.get,
         reverse=True
     )[:2]

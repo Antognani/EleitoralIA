@@ -42,7 +42,7 @@ Os seis temas são:
 
 Os valores de eleitores e candidatos seguem a convenção **0 = oposição** e **100 = apoio** à proposta indicada. Por exemplo, em `proibir_aborto`, um valor alto representa maior apoio à proibição.
 
-No primeiro turno, cada eleitor escolhe entre todos os candidatos. Se um candidato obtiver maioria absoluta (mais da metade dos votos), ele é eleito sem segundo turno. Caso contrário, os dois mais votados avançam e a população inteira vota novamente entre os finalistas. Em caso de empate no segundo turno, o vencedor é escolhido aleatoriamente.
+No primeiro turno, cada eleitor escolhe entre todos os candidatos. Se um candidato obtiver maioria absoluta (mais da metade dos votos), ele é eleito sem segundo turno. Caso contrário, os dois mais votados avançam e a população inteira vota novamente entre os finalistas. Empates na vaga do segundo turno ou no segundo turno são decididos por sorteio.
 
 ## Arquitetura
 

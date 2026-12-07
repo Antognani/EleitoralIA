@@ -13,13 +13,6 @@ def calcular_percentuais(resultado): #CALCULA O PERCENTUAL DE VOTOS DE CADA CAND
         percentuais[candidato] = percentual
     return percentuais
 
-def identificar_vencedor(resultado): #IDENTIFICA O CANDIDATO COM MAIOR QUANTIDADE DE VOTOS
-    votos = resultado["votos"]
-   
-    vencedor = max(votos, key=votos.get)
-
-    return vencedor
-
 def calcular_compatibilidade_media(resultado): #CALCULA A COMPATIBILIDADE MÉDIA DOS ELEITORES COM OS CANDIDATOS
     eleitores = resultado["resultado_individual"]
 

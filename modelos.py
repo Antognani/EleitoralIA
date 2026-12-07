@@ -18,7 +18,7 @@ nomes_propostas = {
 
 #dict com pesos dos candidatos
 candidatos = {
-    "Jair Brunno (Partido Evangelista)": {
+    "Jair Antonio (Partido Evangelista)": {
         "privatizar_estatais": 75,
         "casamento_gay": 15,
         "proibir_aborto": 95,
@@ -34,7 +34,7 @@ candidatos = {
         "programas_sociais": 15,
         "liberar_maconha": 30
     },
-    "Antonio Inácio da Silva (Partido Trabalhista)": {
+    "Brunno Inácio da Silva (Partido Trabalhista)": {
         "privatizar_estatais": 15,
         "casamento_gay": 75,
         "proibir_aborto": 45,
